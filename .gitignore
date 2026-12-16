@@ -1,0 +1,15 @@
+# SSH keys
+*.pem
+
+# Database
+data/
+
+# Backup files
+*.backup
+*.bak
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.env

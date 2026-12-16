@@ -1,8 +1,8 @@
-version: '3.8'
 services:
-blog:
-build: .
-ports:
-- "5000:5000"
-volumes:
-- ./data:/data
+  blog:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
