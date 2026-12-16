@@ -46,5 +46,25 @@ pipeline {
                 }
             }
         }
+        stage('Deploy to Application Server') {
+            steps {
+                sshagent(credentials: ['app-server-ssh']) {
+                    sh """
+                        ssh -o StrictHostKeyChecking=no ec2-user@172.31.5.195 '
+                            set -e
+                            docker pull kowsie/flask-blog:${BUILD_NUMBER}
+                            docker stop flask-blog || true
+                            docker rm flask-blog || true
+                            docker run -d \
+                                --name flask-blog \
+                                -p 5000:5000 \
+                                -v /home/ec2-user/blog-data:/data \
+                                --restart unless-stopped \
+                                kowsie/flask-blog:${BUILD_NUMBER}
+                        '
+                    """
+                }
+            }
+        }
     }
 }
