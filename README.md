@@ -1,322 +1,207 @@
-✨ DevOps CI/CD Simple Blog Project Documentation
-<p align="center"><strong>Flask App • Docker • Jenkins • AWS EC2 • Prometheus • Grafana • Automation</strong></p>
+# End-to-End DevOps CI/CD Pipeline – Flask Blog Application
 
-📌 1. Project Overview
+An end-to-end DevOps project demonstrating automated application deployment, containerization, CI/CD automation, and infrastructure monitoring using AWS, Jenkins, Docker, Prometheus, and Grafana.
 
-This project demonstrates a complete end-to-end DevOps CI/CD pipeline for a simple Blog web application using Flask, Docker, Jenkins, and AWS EC2, including:
+## Project Overview
 
-CI/CD using Jenkins
+This project automates the deployment of a Python Flask Blog Application using a Jenkins CI/CD pipeline.
 
-Automated Docker image build & deployment
+Whenever code is pushed to GitHub, a webhook automatically triggers Jenkins. Jenkins checks out the source code, builds a Docker image, pushes it to Docker Hub, and deploys the updated application to an AWS EC2 instance.
 
-GitHub webhook triggers
+Prometheus and Grafana provide infrastructure monitoring and visualization of server metrics.
 
-Shell-script automation
+## Architecture
 
-Cron-based backup
+**Deployment workflow:**
 
-Monitoring with Prometheus, Node Exporter & Grafana
+Developer → GitHub → GitHub Webhook → Jenkins → Docker Build → Docker Hub → AWS Application EC2
 
-🚀 2. Tech Stack
+**Monitoring workflow:**
 
-Category	                Tools
+AWS EC2 Servers → Node Exporter → Prometheus → Grafana Dashboard
 
-Source Control	        Git, GitHub (webhooks for CI)
-CI/CD	Jenkins         Pipeline
-Application	        Python Flask
-Containerization	Docker, Docker Hub
-Infrastructure	        AWS EC2 (Ubuntu 22.04)
-Monitoring	        Prometheus, Node Exporter, Grafana
-Automation	        Bash scripts, Cron
+## Technology Stack
 
-🏗️ 3. Architecture & EC2 Setup
+| Category | Technologies |
+|---|---|
+| Application | Python, Flask, SQLite |
+| Version Control | Git, GitHub |
+| CI/CD | Jenkins, Jenkins Pipeline |
+| Containerization | Docker, Docker Hub |
+| Cloud Infrastructure | AWS EC2 |
+| Monitoring | Prometheus, Node Exporter, Grafana |
+| Automation | Jenkinsfile, Bash, SSH |
+| Operating System | Amazon Linux 2023 |
 
-Architecture Flow
+## AWS Infrastructure
 
-<p align="center"> GitHub → Jenkins EC2 → Docker Hub → App EC2 → Monitoring EC2 (Prometheus + Grafana) </p>
+The project uses three EC2 instances:
 
-Recommended EC2 Instances
+| Server | Purpose |
+|---|---|
+| Jenkins Server | CI/CD pipeline execution and Docker image build |
+| Application Server | Hosts the Flask application in a Docker container |
+| Monitoring Server | Runs Prometheus and Grafana |
 
-Component	Instance Type	Notes
-Jenkins Server	t3.micro	Runs Jenkins + Docker
-App Server	t3.micro	Hosts Flask App via Docker + Prometheus, Grafana
+Private IP communication is used for server-to-server operations where configured.
 
+## CI/CD Pipeline Workflow
 
-📂 4. Repository Structure
+The Jenkins pipeline consists of four stages:
 
-blog-devops-project/
+1. **Checkout**
+   - Retrieves the latest application source code from GitHub.
+
+2. **Build Docker Image**
+   - Builds a Docker image using the project Dockerfile.
+   - Tags the image using the Jenkins build number.
+
+3. **Push to Docker Hub**
+   - Authenticates using Jenkins credentials.
+   - Pushes the versioned image and `latest` tag to Docker Hub.
+
+4. **Deploy to AWS EC2**
+   - Connects to the application server using SSH.
+   - Pulls the latest versioned Docker image.
+   - Stops and removes the previous application container.
+   - Starts the updated container.
+
+GitHub webhooks automatically trigger the pipeline whenever changes are pushed to the configured branch.
+
+## Application Deployment
+
+The Flask application runs inside a Docker container.
+
+- Application port: `5000`
+- Container name: `flask-blog`
+- Docker image: `kowsie/flask-blog`
+- Database: SQLite
+- Persistent database directory: `/home/ec2-user/blog-data`
+
+A host directory is mounted into the container at `/data` to preserve SQLite database files across container replacements.
+
+## Monitoring and Observability
+
+Prometheus collects infrastructure metrics from the configured monitoring targets.
+
+Node Exporter exposes Linux system metrics, including:
+
+- CPU utilization
+- Memory utilization
+- Disk utilization
+- Network traffic
+
+Grafana connects to Prometheus as its data source and visualizes the collected metrics.
+
+### Grafana Dashboard Panels
+
+The dashboard includes:
+
+1. CPU Usage (%)
+2. Memory Usage (%)
+3. Disk Usage (%)
+4. Network Receive Traffic
+5. Network Transmit Traffic
+6. Server Availability
+
+Prometheus target availability is also verified using the `up` metric.
+
+## Repository Structure
+
+```text
+devops-blog-project/
 │
-├─ app/
-│  ├─ app.py
-│  ├─ templates/
-│  ├─ static/
-│  └─ requirements.txt
+├── app/
+│   ├── app.py
+│   ├── requirements.txt
+│   ├── static/
+│   └── templates/
 │
-├─ Dockerfile
-├─ docker-compose.yml
-├─ Jenkinsfile
+├── scripts/
+│   ├── backup_db.sh
+│   └── deploy.sh
 │
-├─ scripts/
-│  ├─ deploy.sh
-│  └─ backup_db.sh
-│
-└─ README.md
-
-⚙️ 5. systemd & Cron Configuration
-
-Node Exporter
-
-Installed at: /usr/local/bin/node_exporter
-
-Managed using systemd
-
-Cron Backup Job
-
-Edit crontab:
-
-crontab -e
-
-
-Add daily backup at 2 AM:
-
-0 2 * * * /opt/blog/scripts/backup_db.sh >> /var/log/backup_db.log 2>&1
-
-📊 6. Monitoring Setup (Prometheus, Node Exporter, Grafana)
-
-Node Exporter
-
-Installed on App & Jenkins EC2
-
-Exposes: http://<server>:9100/metrics
-
-Prometheus Scrape Config
-
-Add inside prometheus.yml:
-
-scrape_configs:
-  - job_name: "node"
-    static_configs:
-      - targets:
-          - "APP_SERVER_PRIVATE_IP:9100"
-          - "JENKINS_SERVER_PRIVATE_IP:9100"
-
-Grafana
-
-Access: http://<EC2-IP>:3000
-
-Default login: admin / admin
-
-Add Prometheus as data source
-
-Import dashboards (Node Exporter Full)
-
-🔄 7. Step-by-Step CI/CD Workflow
-
-GitHub
-
-Create Repository
-
-Add Webhook:
-
-http://<JENKINS_IP>:8080/github-webhook/
-
-
-Generate GitHub PAT token for Jenkins
-
-Jenkins Setup
-
-Install Plugins:
-
-Git
-
-Pipeline
-
-Docker
-
-SSH Agent
-
-Add Credentials in Jenkins:
-
-ID	              Purpose
-dockerhub-creds	    Push images to Docker Hub
-app-ssh	            SSH private key to App Server
-
-CI/CD Flow
-
-Developer pushes code → GitHub
-
-Webhook triggers Jenkins
-
-Jenkins builds Docker image
-
-Push to Docker Hub
-
-SSH to App Server → run deploy.sh
-
-Container runs blog app on port 80
-
-🧪 8. Testing & Validation
-
-Component	                 Check
-Docker	               docker ps, docker logs -f <container>
-App	               Open browser → http://<APP_PUBLIC_IP>
-Database	       SQLite file created, blog posts saved
-Backups	Files          appear in /opt/blog/backups
-Prometheus	       http://<IP>:9090/targets → node targets UP
-Grafana	Dashboards     show real-time metrics
-
-🔧 9. Installation Commands
-
-Docker Installation (Both Jenkins & App EC2)
-
-sudo apt update
-sudo apt install -y apt-transport-https ca-certificates curl software-properties-common
-
-curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
-sudo add-apt-repository \
-"deb [arch=amd64] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable"
-
-sudo apt update
-sudo apt install -y docker.io
-
-sudo systemctl enable --now docker
-sudo usermod -aG docker $USER
-
-Java Installation (for Jenkins)
-
-sudo apt update
-sudo apt install -y fontconfig openjdk-17-jre
-java -version
-
-Jenkins Installation
-
-sudo apt update
-sudo apt install -y ca-certificates curl gnupg
-
-curl -fsSL https://pkg.jenkins.io/debian-stable/jenkins.io-2023.key \
-| sudo tee /usr/share/keyrings/jenkins-keyring.asc > /dev/null
-
-echo "deb [signed-by=/usr/share/keyrings/jenkins-keyring.asc] \
-https://pkg.jenkins.io/debian-stable binary/" \
-| sudo tee /etc/apt/sources.list.d/jenkins.list > /dev/null
-
-sudo apt update
-sudo apt install -y jenkins
-
-sudo systemctl enable --now jenkins
-
-
-Jenkins UI → http://<IP>:8080
-
-Prometheus Installation (Monitoring EC2)
-
-sudo useradd -rs /bin/false prometheus
-cd /opt
-wget https://github.com/prometheus/prometheus/releases/download/v2.51.0/prometheus-2.51.0.linux-amd64.tar.gz
-tar -xvf prometheus-2.51.0.linux-amd64.tar.gz
-
-sudo mv prometheus-2.51.0.linux-amd64 /etc/prometheus
-sudo mkdir -p /var/lib/prometheus
-sudo chown -R prometheus:prometheus /etc/prometheus /var/lib/prometheus
-
-Prometheus Systemd Service
-
-sudo tee /etc/systemd/system/prometheus.service <<EOF
-[Unit]
-Description=Prometheus Monitoring
-After=network-online.target
-
-[Service]
-User=prometheus
-ExecStart=/etc/prometheus/prometheus \
-  --config.file=/etc/prometheus/prometheus.yml \
-  --storage.tsdb.path=/var/lib/prometheus
-Restart=always
-
-[Install]
-WantedBy=multi-user.target
-EOF
-
-
-Start Prometheus:
-
-sudo systemctl daemon-reload
-sudo systemctl enable --now prometheus
-
-Node Exporter Installation (Both EC2 Instances)
-
-sudo useradd -rs /bin/false node_exporter
-cd /opt
-wget https://github.com/prometheus/node_exporter/releases/download/v1.7.0/node_exporter-1.7.0.linux-amd64.tar.gz
-tar -xvf node_exporter-1.7.0.linux-amd64.tar.gz
-
-sudo mv node_exporter-1.7.0.linux-amd64/node_exporter /usr/local/bin/
-
-Systemd Service
-
-sudo tee /etc/systemd/system/node_exporter.service <<EOF
-[Unit]
-Description=Node Exporter
-After=network.target
-
-[Service]
-User=node_exporter
-ExecStart=/usr/local/bin/node_exporter
-
-[Install]
-WantedBy=default.target
-EOF
-
-
-Start:
-
-sudo systemctl daemon-reload
-sudo systemctl enable --now node_exporter
-
-Grafana Installation
-
-sudo apt update
-sudo apt install -y apt-transport-https software-properties-common wget
-
-wget -q -O - https://packages.grafana.com/gpg.key | sudo apt-key add -
-
-echo "deb https://packages.grafana.com/oss/deb stable main" \
-| sudo tee /etc/apt/sources.list.d/grafana.list
-
-sudo apt update
-sudo apt install -y grafana
-
-sudo systemctl daemon-reload
-sudo systemctl enable --now grafana-server
-
-
-Grafana UI:
-http://<IP>:3000 (admin / admin)
-
-🔍 10. Verification Commands
-
-Docker
+├── data/
+├── Dockerfile
+├── docker-compose.yml
+├── Jenkinsfile
+├── README.md
+└── .gitignore
+```
+
+## Important Verification Commands
+
+### Docker
+
+```bash
 docker --version
 docker ps
 docker images
-docker logs -f <container>
+docker logs flask-blog
+```
 
-Jenkins
+### Jenkins
 
-systemctl status jenkins
+```bash
+sudo systemctl status jenkins
+```
 
-Prometheus
+### Prometheus
 
-systemctl status prometheus
-curl http://localhost:9090/targets
+```bash
+sudo systemctl status prometheus
+```
 
-Node Exporter
+Open the Prometheus targets page:
 
-systemctl status node_exporter
-curl http://localhost:9100/metrics
+```text
+http://<MONITORING_SERVER_PUBLIC_IP>:9090/targets
+```
 
-Grafana
+### Node Exporter
 
-systemctl status grafana-serverGitHub webhook automatic deployment test
-Prometheus and Grafana monitoring configured
-Webhook trigger test - Fri Dec 18 16:08:38 UTC 2026
+```bash
+sudo systemctl status node_exporter
+```
+
+### Grafana
+
+```bash
+sudo systemctl status grafana-server
+```
+
+Open Grafana:
+
+```text
+http://<MONITORING_SERVER_PUBLIC_IP>:3000
+```
+
+## Key DevOps Concepts Demonstrated
+
+- Git-based version control
+- Automated CI/CD using Jenkins
+- GitHub webhook integration
+- Docker image creation and versioning
+- Docker Hub image management
+- Automated deployment to AWS EC2
+- SSH-based server communication
+- Persistent application data using Docker volumes
+- Infrastructure monitoring using Prometheus
+- Metrics visualization using Grafana
+- Linux system administration and service management
+
+## Project Outcome
+
+Successfully implemented and tested an end-to-end CI/CD workflow.
+
+A GitHub code push automatically triggers Jenkins, builds and publishes a Docker image, and deploys the application to AWS EC2.
+
+Prometheus and Grafana provide visibility into the infrastructure's resource utilization and server availability.
+
+## Author
+
+**Kowsalya Ganesan**
+
+GitHub: https://github.com/kowsie-devops
+
+Project Repository: https://github.com/kowsie-devops/devops-blog-project
