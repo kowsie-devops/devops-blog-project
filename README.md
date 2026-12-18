@@ -205,3 +205,20 @@ Prometheus and Grafana provide visibility into the infrastructure's resource uti
 GitHub: https://github.com/kowsie-devops
 
 Project Repository: https://github.com/kowsie-devops/devops-blog-project
+
+## Project Screenshots
+
+### 1. Application Running on AWS EC2
+![Flask Application](screenshots/flask-app-running.png)
+
+### 2. Jenkins CI/CD Pipeline
+![Jenkins Pipeline](screenshots/jenkins-pipeline-success.png)
+
+### 3. Docker Hub Images
+![Docker Hub](screenshots/dockerhub-images.png)
+
+### 4. Prometheus Targets
+![Prometheus Targets](screenshots/prometheus-targets-up.png)
+
+### 5. Grafana Monitoring Dashboard
+![Grafana Dashboard](screenshots/grafana-monitoring-dashboard.png)
