@@ -317,4 +317,4 @@ curl http://localhost:9100/metrics
 
 Grafana
 
-systemctl status grafana-server
+systemctl status grafana-serverGitHub webhook automatic deployment test
