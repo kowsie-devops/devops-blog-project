@@ -20,6 +20,8 @@ Developer → GitHub → GitHub Webhook → Jenkins → Docker Build → Docker 
 
 AWS EC2 Servers → Node Exporter → Prometheus → Grafana Dashboard
 
+![DevOps Project Architecture](./screenshots/devops-architecture.png)
+
 ## Technology Stack
 
 | Category | Technologies |
