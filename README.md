@@ -206,6 +206,7 @@ The automated POST request created a test blog post, which was also verified thr
 ```bash
 pip install -r requirements-dev.txt
 pytest -v
+```
 
 ### Docker
 
