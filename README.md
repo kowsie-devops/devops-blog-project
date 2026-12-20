@@ -82,6 +82,35 @@ The Flask application runs inside a Docker container.
 
 A host directory is mounted into the container at `/data` to preserve SQLite database files across container replacements.
 
+## Local Gunicorn Enhancement (Local Testing)
+
+As a subsequent improvement, Gunicorn was integrated as the WSGI application server for the Flask application and tested locally using Docker.
+
+### Implementation
+
+- Added Gunicorn 23.0.0 to application dependencies.
+- Updated the Dockerfile to start the Flask application using Gunicorn.
+- Configured Gunicorn to listen on port `5000`.
+- Used Docker port mapping `5001:5000` for local testing.
+- Mounted the host `data/` directory to `/data` inside the container to persist SQLite database files.
+
+### Local Testing
+
+Docker image: `flask-blog-gunicorn:v1`
+
+Container name: `flask-blog-gunicorn`
+
+Local application URL: `http://localhost:5001`
+
+Verified:
+- Gunicorn starts successfully inside the Docker container.
+- Flask application loads through Gunicorn.
+- New blog posts can be published.
+- Existing posts remain available after refreshing the browser.
+- SQLite data is stored using a persistent Docker volume.
+
+**Note:** This Gunicorn enhancement was tested locally. The previously documented AWS EC2 deployment remains unchanged and used the earlier Flask startup configuration.
+
 ## Monitoring and Observability
 
 Prometheus collects infrastructure metrics from the configured monitoring targets.
