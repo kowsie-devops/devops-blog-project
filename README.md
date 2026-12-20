@@ -148,19 +148,64 @@ devops-blog-project/
 │   ├── static/
 │   └── templates/
 │
+├── tests/
+│   └── test_app.py
+│
 ├── scripts/
 │   ├── backup_db.sh
 │   └── deploy.sh
 │
-├── data/
+├── screenshots/
+│   ├── devops-architecture.png
+│   ├── flask-app-running.png
+│   ├── jenkins-pipeline-success.png
+│   ├── dockerhub-images.png
+│   ├── prometheus-targets-up.png
+│   └── grafana-monitoring-dashboard.png
+│
+├── requirements-dev.txt
 ├── Dockerfile
 ├── docker-compose.yml
 ├── Jenkinsfile
 ├── README.md
 └── .gitignore
 ```
+## Automated Testing
+
+Pytest is used to perform automated testing of the Flask application.
+
+### Test Coverage
+
+- Home page endpoint validation.
+- Blog post creation using an automated HTTP POST request.
+- HTTP response status verification.
+- Verification that the newly created post appears in the response.
+
+### Development Dependencies
+
+Testing dependencies are maintained separately in `requirements-dev.txt`.
+
+```bash
+pip install -r requirements-dev.txt
+```
+
+### Run Automated Tests
+
+```bash
+pytest -v
+```
+
+**Latest test result:** 2 tests passed successfully.
+
+The automated POST request created a test blog post, which was also verified through the browser.
 
 ## Important Verification Commands
+
+### Python Automated Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest -v
 
 ### Docker
 
