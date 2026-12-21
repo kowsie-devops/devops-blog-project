@@ -1,47 +1,144 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Simple Blog Demo Project</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>The Journal | Personal Stories & Ideas</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
 </head>
+
 <body>
-  <main class="page">
-    <div class="card">
-      <header class="card-header">
-        <h1>Simple Blog</h1>
-        <p class="subtitle">Write quick posts — <span class="hint">no login required</span></p>
-      </header>
 
-      <section class="composer">
-        <form action="/post" method="post" class="post-form">
-          <input name="title" class="input title" placeholder="Title" required/>
-          <textarea name="body" class="input body" placeholder="Write your post here..." required></textarea>
-          <div class="controls">
-            <button type="submit" class="btn">Publish</button>
-          </div>
-        </form>
-      </section>
+    <nav class="navbar">
+        <a href="/" class="logo">THE JOURNAL<span>.</span></a>
+        <span class="nav-label">A SPACE FOR THOUGHTS & IDEAS</span>
+    </nav>
 
-      <hr class="divider" />
+    <main class="page">
 
-      <section class="posts">
-        {% for p in posts %}
-          <article class="post">
-            <h3 class="post-title">{{ p.title }}</h3>
-            <p class="post-body">{{ p.body }}</p>
-          </article>
-        {% else %}
-          <p class="no-posts">No posts yet — be the first!</p>
-        {% endfor %}
-      </section>
+        <section class="hero">
+            <p class="eyebrow">WELCOME TO THE JOURNAL</p>
 
-      <footer class="card-footer">
-        <small>Made with ❤️ — DevOps Demo</small>
-      </footer>
-    </div>
-  </main>
+            <h1>Stories worth<br>sharing<span>.</span></h1>
+
+            <p class="hero-description">
+                A little space on the internet to write,
+                reflect and share what matters.
+            </p>
+
+            <a href="#write" class="hero-link">START WRITING ↓</a>
+        </section>
+
+        <section class="composer" id="write">
+
+            <div class="section-heading">
+                <span class="eyebrow">YOUR CREATIVE SPACE</span>
+                <h2>Put your thoughts into words.</h2>
+                <p>Every great story starts with a few words.</p>
+            </div>
+
+            <form action="/post" method="post" class="post-form">
+
+                <label for="title">POST TITLE</label>
+
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    placeholder="Give your story a title..."
+                    required
+                >
+
+                <label for="body">YOUR STORY</label>
+
+                <textarea
+                    id="body"
+                    name="body"
+                    placeholder="Start writing something meaningful..."
+                    required
+                ></textarea>
+
+                <div class="form-footer">
+                    <span>Your thoughts. Your words. Your story.</span>
+
+                    <button type="submit" class="publish-btn">
+                        Publish Story ↗
+                    </button>
+                </div>
+
+            </form>
+        </section>
+
+        <section class="posts">
+
+            <div class="posts-heading">
+                <div>
+                    <span class="eyebrow">THE COLLECTION</span>
+                    <h2>Latest stories</h2>
+                </div>
+
+                <span class="collection-label">THOUGHTS & REFLECTIONS</span>
+            </div>
+            <form action="/" method="GET" class="search-form">
+              <input
+        	type="search"
+        	name="q"
+        	placeholder="Search stories by title or content..."
+        	value="{{ search_query }}"
+    	      >
+
+    	      <button type="submit">Search ↗</button>
+
+    	      {% if search_query %}
+                 	<a href="/" class="clear-search">Clear</a>
+    	      {% endif %}
+	    </form>
+
+            {% for p in posts %}
+
+            <article class="post">
+
+                <div class="post-number">
+                    {{ "%02d"|format(loop.index) }}
+                </div>
+
+                <div class="post-content">
+
+                    <h3 class="post-title">{{ p.title }}</h3>
+
+		    <span class="post-date">
+    			{% if p.created_at %}
+        	        	{{ p.created_at }}
+    			{% else %}
+        		        Previously published
+    			{% endif %}
+		    </span>
+
+		    <p class="post-body">{{ p.body }}</p>
+
+                </div>
+
+            </article>
+
+            {% else %}
+
+            <p class="no-posts">
+                No stories yet. Be the first to share one.
+            </p>
+
+            {% endfor %}
+
+        </section>
+
+        <footer class="footer">
+            <p>THE JOURNAL<span>.</span></p>
+            <small>Made with ♥ — A DevOps Demo Project</small>
+        </footer>
+
+    </main>
+
 </body>
 </html>
-

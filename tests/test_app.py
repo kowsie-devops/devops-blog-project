@@ -13,7 +13,7 @@ def test_home_page():
     response = client.get("/")
 
     assert response.status_code == 200
-    assert b"Simple Blog" in response.data
+    assert b"THE JOURNAL" in response.data
 
 def test_create_blog_post():
     app.app.testing = True
